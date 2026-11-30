@@ -26,7 +26,7 @@ class WardrobeDatabase:
             filters.append("category=?")
             params.append(category)
         if colour and colour != "All":
-            filters.append("colour = ? Collate nocase")
+            filters.append("colour = ? collate nocase")
             params.append(colour)
         if season and season != "All":
             filters.append("season=?")
