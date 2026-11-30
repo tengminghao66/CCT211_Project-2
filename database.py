@@ -37,6 +37,7 @@ class WardrobeDatabase:
 
 if __name__ == "__main__":
     db = WardrobeDatabase()
+    db.add_item("T-shirt", "Top", "Blue", "Summer")
     new_id = db.add_item("Hoodie", "Outerwear", "Grey", "Winter")
     db.update_item(new_id, "Black Hoodie", "Outerwear", "Black", "Winter")
     print(db.get_clothing_items("Outerwear"))
