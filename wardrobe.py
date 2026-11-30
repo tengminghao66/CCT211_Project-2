@@ -66,11 +66,27 @@ class WardrobeWindow(tk.Toplevel):
         return int(selected[0])
     def add_item(self):
         clothing_form = ClothingForm(self, self.db, on_save=self.refresh_tree)
+
     def edit_item(self):
         item_id = self.get_selected_item_id()
+
         if item_id is not None:
-            item = self.db.get_clothing_items(item_id=item_id)
-            clothing_form = ClothingForm(self, self.db, item_id=item_id, on_save=self.refresh_tree)
+            item = None
+
+            # find the selected clothing item
+            for clothing in self.db.get_clothing_items():
+                if clothing["id"] == item_id:
+                    item = clothing
+                    break
+
+            if item is not None:
+                ClothingForm(
+                    self,
+                    self.db,
+                    item_id=item_id,
+                    on_save=self.refresh_tree
+                )
+
     def delete_item(self):
         item_id = self.get_selected_item_id()
         if item_id is not None:

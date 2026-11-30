@@ -8,7 +8,19 @@ class WardrobeDatabase:
         self.create_tables()
 
     def create_tables(self):
-        self.conn.execute(""" Create table if not exists clothes (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, category TEXT NOT NULL, colour TEXT NOT NULL, season TEXT NOT NULL) """)
+        self.conn.execute(""" Create table if not exists clothes (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, category TEXT NOT NULL, colour TEXT NOT NULL, season TEXT NOT NULL) """)  
+        self.conn.execute("""
+            CREATE TABLE IF NOT EXISTS outfits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                top TEXT,
+                bottoms TEXT,
+                shoes TEXT,
+                outerwear TEXT,
+                accessories TEXT
+            )
+        """)
+
         self.conn.commit()
     # Add clothing items
     def add_item(self, name, category, colour, season):
@@ -46,6 +58,45 @@ class WardrobeDatabase:
         self.conn.commit()
     def delete_item(self, item_id):
         self.conn.execute("Delete from clothes where id=?", (item_id,))
+        self.conn.commit()
+
+    # Add an outfit
+    def add_outfit(self, name, top, bottoms, shoes, outerwear, accessories):
+        cursor = self.conn.execute(
+            """INSERT INTO outfits
+            (name, top, bottoms, shoes, outerwear, accessories)
+            VALUES (?, ?, ?, ?, ?, ?)""",
+            (name, top, bottoms, shoes, outerwear, accessories)
+        )
+        self.conn.commit()
+        return cursor.lastrowid
+
+    # Retrieve saved outfits
+    def get_outfits(self):
+        cursor = self.conn.execute(
+            "SELECT * FROM outfits ORDER BY id"
+        )
+        return [dict(row) for row in cursor.fetchall()]
+
+    # Update an existing outfit
+    def update_outfit(self, outfit_id, name, top, bottoms,
+                      shoes, outerwear, accessories):
+        self.conn.execute(
+            """UPDATE outfits
+            SET name=?, top=?, bottoms=?, shoes=?,
+                outerwear=?, accessories=?
+            WHERE id=?""",
+            (name, top, bottoms, shoes,
+             outerwear, accessories, outfit_id)
+        )
+        self.conn.commit()
+
+    # Delete an outfit
+    def delete_outfit(self, outfit_id):
+        self.conn.execute(
+            "DELETE FROM outfits WHERE id=?",
+            (outfit_id,)
+        )
         self.conn.commit()
 
 if __name__ == "__main__":

@@ -3,8 +3,12 @@ from tkinter import ttk, messagebox
 
 
 class ClothingForm(tk.Toplevel):
-    def __init__(self, parent):
+    def __init__(self, parent, db, on_save=None, item_id=None):
         super().__init__(parent)
+
+        self.db = db
+        self.on_save = on_save
+        self.item_id = item_id
 
         self.title("Add Clothing")
         self.geometry("450x400")
@@ -53,29 +57,54 @@ class ClothingForm(tk.Toplevel):
             command=self.save_clothing
         ).pack(pady=20)
 
+        # fill the form when editing an existing item
+        if self.item_id is not None:
+            self.title("Edit Clothing")
+
+            for clothing in self.db.get_clothing_items():
+                if clothing["id"] == self.item_id:
+                    self.name_entry.insert(0, clothing["name"])
+                    self.category_box.set(clothing["category"])
+                    self.colour_entry.insert(0, clothing["colour"])
+                    self.season_box.set(clothing["season"])
+                    break
+
+
     def save_clothing(self):
         name = self.name_entry.get().strip()
         category = self.category_box.get()
         colour = self.colour_entry.get().strip()
         season = self.season_box.get()
 
-        # to check if all fields are completed
+        # check if all fields are completed
         if not name or not category or not colour or not season:
             messagebox.showerror(
                 "Missing Information",
                 "Please fill in all fields before saving.",
                 parent=self
             )
-            return 
+            return
 
-        # place holder until the database in implemented
-        print("Clothing Name:", name)
-        print("Category:", category)
-        print("Colour:", colour)
-        print("Season:", season)
+        # add new clothing or update existing clothing
+        if self.item_id is None:
+            self.db.add_item(name, category, colour, season)
+            message = "Clothing item added successfully!"
+        else:
+            self.db.update_item(
+                self.item_id, name, category, colour, season
+            )
+            message = "Clothing item updated successfully!"
 
         messagebox.showinfo(
             "Success",
-            "Clothing item saved successfully!",
-            parent=self            
+            message,
+            parent=self
         )
+
+        # refresh wardrobe table
+        if self.on_save:
+            self.on_save()
+
+        self.destroy()
+
+

@@ -2,8 +2,10 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 class Outfits(tk.Toplevel):
-    def __init__(self, parent):
+    def __init__(self, parent, db):
         super().__init__(parent)
+
+        self.db = db
 
         #window settings
         self.title("My Outfits")
@@ -91,6 +93,68 @@ class Outfits(tk.Toplevel):
         tk.Button(actions_frame, text="Edit Outfit", command=self.edit_outfit).pack(side="left", padx=5)
         tk.Button(actions_frame, text="Delete Outfit", command=self.delete_outfit).pack(side="left", padx=5)
 
+        self.load_clothing_items()
+        self.load_saved_outfits()
+
+    def load_clothing_items(self):
+        # retrieve all saved clothing from SQL
+        clothes = self.db.get_clothing_items()
+
+        tops = ["None"]
+        bottoms = ["None"]
+        shoes = ["None"]
+        outerwear = ["None"]
+        accessories = ["None"]
+
+        for item in clothes:
+            name = item["name"]
+            category = item["category"]
+
+            if category in ["Top", "Tops"]:
+                tops.append(name)
+            elif category in ["Bottoms", "Bottom"]:
+                bottoms.append(name)
+            elif category == "Shoes":
+                shoes.append(name)
+            elif category == "Outerwear":
+                outerwear.append(name)
+            elif category == "Accessories":
+                accessories.append(name)
+
+        # update the dropdown menus
+        self.top_box["values"] = tops
+        self.bottoms_box["values"] = bottoms
+        self.shoes_box["values"] = shoes
+        self.outerwear_box["values"] = outerwear
+        self.accessories_box["values"] = accessories
+
+    
+    def load_saved_outfits(self):
+        # clear the table before loading saved outfits
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        # Retrieve outfits from SQLite
+        outfits = self.db.get_outfits()
+
+        for outfit in outfits:
+            values = (
+                outfit["name"],
+                outfit["top"],
+                outfit["bottoms"],
+                outfit["shoes"],
+                outfit["outerwear"],
+                outfit["accessories"]
+            )
+
+            self.tree.insert(
+                "",
+                "end",
+                iid=str(outfit["id"]),
+                values=values
+            )
+
+
     def save_outfit(self):
         name = self.name_entry.get().strip()
         top = self.top_box.get()
@@ -125,15 +189,25 @@ class Outfits(tk.Toplevel):
                   outfit["outerwear"],
                   outfit["accessories"])
         
-        #check if creating or editing an outfit
-        if self.editing_item == None:
-            self.tree.insert("", "end", values=values)
-            messagebox.showinfo("Success", "Outfit added to the list.")
+        # add or update the outfit in SQLite
+        if self.editing_item is None:
+            self.db.add_outfit(
+                name, top, bottoms, shoes, outerwear, accessories
+            )
+            message = "Outfit saved successfully!"
         else:
-            self.tree.item(self.editing_item, values=values)
-            messagebox.showinfo("Success", "Outfit updated successfully.")
+            self.db.update_outfit(
+                int(self.editing_item),
+                name, top, bottoms, shoes, outerwear, accessories
+            )
+            message = "Outfit updated successfully!"
 
+        # refresh the displayed outfits
+        self.load_saved_outfits()
         self.clear_form()
+
+        messagebox.showinfo("Success", message, parent=self)
+
         
     def clear_form(self):
         self.name_entry.delete(0, tk.END)
@@ -200,13 +274,21 @@ class Outfits(tk.Toplevel):
         answer = messagebox.askyesno("Delete Outfit", "Are you sure you want to delete this outfit?")
 
         if answer:
-            self.tree.delete(selected[0])
+            # delete from the SQLite database
+            self.db.delete_outfit(int(selected[0]))
 
-            #reset the form if deleting the outfit being edited
+            # refresh the saved outfits table
+            self.load_saved_outfits()
+
             if self.editing_item == selected[0]:
                 self.clear_form()
 
-            messagebox.showinfo("Success", "Outfit deleted successfully.")
+            messagebox.showinfo(
+                "Success",
+                "Outfit deleted successfully.",
+                parent=self
+            )
+
             
 
 

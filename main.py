@@ -1,5 +1,9 @@
 import tkinter as tk
 from clothing_form import ClothingForm
+from database import WardrobeDatabase
+from wardrobe import WardrobeWindow
+from outfits import Outfits
+
 
 class DigitalWardrobe(tk.Tk):
     def __init__(self):
@@ -9,6 +13,8 @@ class DigitalWardrobe(tk.Tk):
         self.title("Digital Wardrobe")
         self.geometry("600x450")
         self.resizable(False, False)
+
+        self.db = WardrobeDatabase() # initialize the database connection
 
         # creating the interface
         self.create_widgets()
@@ -53,29 +59,13 @@ class DigitalWardrobe(tk.Tk):
         outfit_button.pack(pady=10)
 
     def open_wardrobe(self):
-        wardrobe_window = tk.Toplevel(self)
-        wardrobe_window.title("My Wardrobe")
-        wardrobe_window.geometry("500x400")  
-
-        tk.Label(
-            wardrobe_window,
-            text="My Wardrobe",
-            font=("Arial", 18, "bold")
-        ).pack(pady=20)
+        WardrobeWindow(self, self.db)
 
     def open_add_clothing(self):
-        ClothingForm(self)
+        ClothingForm(self, self.db)
 
     def open_outfits(self):
-        outfit_window = tk.Toplevel(self)
-        outfit_window.title("My Outfits")
-        outfit_window.geometry("500x400")
-
-        tk.Label(
-            outfit_window,
-            text="My Outfits",
-            font=("Arial", 18, "bold")
-        ).pack(pady=20)
+        Outfits(self, self.db)
 
 if __name__ == "__main__":
     app = DigitalWardrobe()
