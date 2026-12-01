@@ -19,44 +19,96 @@ class DigitalWardrobe(tk.Tk):
         # creating the interface
         self.create_widgets()
         
+
     def create_widgets(self):
-        # title 
+        # Main background
+        self.configure(bg="#F7F3EE")
+
+        # Header
+        header = tk.Label(
+            self,
+            text="MY DIGITAL WARDROBE",
+            font=("Arial", 12, "bold"),
+            bg="#F7F3EE",
+            fg="#70685F"
+        )
+        header.pack(pady=(35, 10))
+
+        # Main title
         title_label = tk.Label(
             self,
-            text="Digital Wardrobe",
-            font=("Arial", 22, "bold")
+            text="Your Style, Organized.",
+            font=("Arial", 24, "bold"),
+            bg="#F7F3EE",
+            fg="#37312E"
         )
-        title_label.pack(pady=30)
+        title_label.pack(pady=10)
 
-        # wardrobe button
+        # Description
+        description = tk.Label(
+            self,
+            text="Organize your clothes and create your favourite outfits.",
+            font=("Arial", 10),
+            bg="#F7F3EE",
+            fg="#70685F"
+        )
+        description.pack(pady=(0, 25))
+
+        # My Wardrobe button
         wardrobe_button = tk.Button(
             self,
             text="My Wardrobe",
+            font=("Arial", 12, "bold"),
+            bg="#37312E",
+            fg="white",
             width=25,
             height=2,
+            relief="flat",
+            cursor="hand2",
             command=self.open_wardrobe
         )
-        wardrobe_button.pack(pady=10)
+        wardrobe_button.pack(pady=8)
 
-        # add clothing button
+        # Add Clothing button
         add_button = tk.Button(
             self,
             text="Add Clothing",
+            font=("Arial", 12),
+            bg="#E7DED4",
+            fg="#37312E",
             width=25,
             height=2,
+            relief="flat",
+            cursor="hand2",
             command=self.open_add_clothing
         )
-        add_button.pack(pady=10)
+        add_button.pack(pady=8)
 
-        # add outfit button
+        # My Outfits button
         outfit_button = tk.Button(
             self,
             text="My Outfits",
+            font=("Arial", 12),
+            bg="#E7DED4",
+            fg="#37312E",
             width=25,
             height=2,
+            relief="flat",
+            cursor="hand2",
             command=self.open_outfits
         )
-        outfit_button.pack(pady=10)
+        outfit_button.pack(pady=8)
+
+        # Footer
+        footer = tk.Label(
+            self,
+            text="CCT211 | DIGITAL WARDROBE",
+            font=("Arial", 9),
+            bg="#F7F3EE",
+            fg="#968D84"
+        )
+        footer.pack(pady=15)
+
 
     def open_wardrobe(self):
         WardrobeWindow(self, self.db)

@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+from pathlib import Path
 from clothing_form import ClothingForm
+
+
 category = ["All", "Top", "Bottoms", "Shoes", "Outerwear", "Accessories"]
 season = ["All", "Spring", "Summer", "Autumn", "Winter"]
 
@@ -10,53 +12,344 @@ class WardrobeWindow(tk.Toplevel):
     def __init__(self, parent, db):
         super().__init__(parent)
         self.db = db
-        self.geometry("750x500")
+        self.geometry("950x550")
+        self.minsize(750,500)
         self.title("My Wardrobe")
         self.create_widgets()
         self.refresh_tree()
 
     def create_widgets(self):
-        tk.Label(self, text="My Wardrobe", font=("Helvetica", 18, "bold italic")).pack(pady=10)
-#filter bar
-        filter_frame = tk.Frame(self)
-        filter_frame.pack(pady=5)
-        tk.Label(filter_frame, text="Category:").pack(side=tk.LEFT, padx=5)
-        self.category_filter = ttk.Combobox(filter_frame, values=category, state="readonly", width=15)
+        # background
+        self.configure(bg="#F7F3EE")
+
+        # heading
+        tk.Label(
+            self,
+            text="My Wardrobe",
+            font=("Arial", 22, "bold"),
+            bg="#F7F3EE",
+            fg="#37312E"
+        ).pack(pady=(20, 5))
+
+        tk.Label(
+            self,
+            text="Browse and manage your clothing collection.",
+            font=("Arial", 10),
+            bg="#F7F3EE",
+            fg="#70685F"
+        ).pack(pady=(0, 12))
+
+        # filter section
+        filter_frame = tk.Frame(self, bg="#F7F3EE")
+        filter_frame.pack(pady=8, padx=20)
+
+        tk.Label(
+            filter_frame,
+            text="Category:",
+            bg="#F7F3EE",
+            fg="#37312E",
+            font=("Arial", 10)
+        ).pack(side=tk.LEFT, padx=5)
+
+        self.category_filter = ttk.Combobox(
+            filter_frame,
+            values=category,
+            state="readonly",
+            width=14
+        )
         self.category_filter.set("All")
-        self.category_filter.pack(side=tk.LEFT)
-        self.category_filter.bind("<<ComboboxSelected>>", lambda event: self.refresh_tree())
+        self.category_filter.pack(side=tk.LEFT, padx=5)
+        self.category_filter.bind(
+            "<<ComboboxSelected>>",
+            lambda event: self.refresh_tree()
+        )
 
-        tk.Label(filter_frame, text="Season:").pack(side=tk.LEFT, padx=5)
-        self.season_filter = ttk.Combobox(filter_frame, values=season, state="readonly", width=15)
+        tk.Label(
+            filter_frame,
+            text="Season:",
+            bg="#F7F3EE",
+            fg="#37312E",
+            font=("Arial", 10)
+        ).pack(side=tk.LEFT, padx=5)
+
+        self.season_filter = ttk.Combobox(
+            filter_frame,
+            values=season,
+            state="readonly",
+            width=14
+        )
         self.season_filter.set("All")
-        self.season_filter.pack(side=tk.LEFT)
-        self.season_filter.bind("<<ComboboxSelected>>", lambda event: self.refresh_tree())
+        self.season_filter.pack(side=tk.LEFT, padx=5)
+        self.season_filter.bind(
+            "<<ComboboxSelected>>",
+            lambda event: self.refresh_tree()
+        )
 
-        tk.Label(filter_frame, text="Colour:").pack(side=tk.LEFT, padx=5)
-        self.colour_filter = tk.Entry(filter_frame, width=15)
-        self.colour_filter.pack(side=tk.LEFT)
-        self.colour_filter.bind("<KeyRelease>", lambda event: self.refresh_tree())
+        tk.Label(
+            filter_frame,
+            text="Colour:",
+            bg="#F7F3EE",
+            fg="#37312E",
+            font=("Arial", 10)
+        ).pack(side=tk.LEFT, padx=5)
 
-        #table
+        self.colour_filter = tk.Entry(
+            filter_frame,
+            width=14,
+            font=("Arial", 10),
+            bg="white",
+            fg="#37312E",
+            relief="solid",
+            bd=1
+        )
+        self.colour_filter.pack(side=tk.LEFT, padx=5)
+        self.colour_filter.bind(
+            "<KeyRelease>",
+            lambda event: self.refresh_tree()
+        )
+
+        # table style
+        style = ttk.Style(self)
+        style.configure(
+            "Wardrobe.Treeview",
+            font=("Arial", 10),
+            rowheight=32,
+            background="#FFFFFF",
+            foreground="#37312E",
+            fieldbackground="#FFFFFF"
+        )
+        style.configure(
+            "Wardrobe.Treeview.Heading",
+            font=("Arial", 10, "bold"),
+            background="#E7DED4",
+            foreground="#37312E"
+        )
+        style.map(
+            "Wardrobe.Treeview",
+            background=[("selected", "#D5C8BA")],
+            foreground=[("selected", "#37312E")]
+        )
+        # container for the clothing table and image preview
+        content_frame = tk.Frame(self, bg="#F7F3EE")
+        content_frame.pack(
+            padx=20,
+            pady=(10, 15),
+            fill=tk.X
+        )
+        # clothing table
         columns = ["name", "category", "colour", "season"]
-        self.tree = ttk.Treeview(self, columns=columns, show="headings")
+
+        self.tree = ttk.Treeview(
+            content_frame,
+            columns=columns,
+            show="headings",
+            style="Wardrobe.Treeview",
+            height=8
+        )
+
         for col in columns:
             self.tree.heading(col, text=col.capitalize())
-            self.tree.column(col, width=140, anchor="center")
-        self.tree.pack(padx=25, pady=20, fill=tk.BOTH, expand=True)
+            self.tree.column(col, width=110, minwidth=75, anchor="center")
 
-        #buttons
-        button_frame = tk.Frame(self)
-        button_frame.pack(pady=10)
-        tk.Button(button_frame, text="Add", width=10, command=self.add_item).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Edit", width=10, command=self.edit_item).pack(side=tk.LEFT, padx=5)
-        tk.Button(button_frame, text="Delete", width=10, command=self.delete_item).pack(side=tk.LEFT, padx=5)
+        self.tree.tag_configure("even", background="#FFFFFF")
+        self.tree.tag_configure("odd", background="#F1EBE4")
+
+        self.tree.pack(
+            side=tk.LEFT,
+            fill=tk.BOTH,
+            expand=True,
+            padx=(0, 15)
+        )
+
+        # Image preview section
+        image_frame = tk.Frame(
+            content_frame,
+            bg="#FFFFFF",
+            width=180,
+            height=300
+        )
+        image_frame.pack(side=tk.RIGHT, fill=tk.Y)
+        image_frame.pack_propagate(False)
+
+        tk.Label(
+            image_frame,
+            text="Clothing Image",
+            font=("Arial", 11, "bold"),
+            bg="#FFFFFF",
+            fg="#37312E"
+        ).pack(pady=(12, 10))
+
+        self.image_label = tk.Label(
+            image_frame,
+            text="Select a clothing item",
+            font=("Arial", 9),
+            bg="#FFFFFF",
+            fg="#70685F",
+            wraplength=160
+        )
+        self.image_label.pack(expand=True)
+
+        # keep a reference to the displayed image
+        self.preview_photo = None
+
+        # update preview whenever a table row is selected
+        self.tree.bind(
+            "<<TreeviewSelect>>",
+            self.show_clothing_image
+        )
+
+        # action buttons
+        button_frame = tk.Frame(self, bg="#F7F3EE")
+        button_frame.pack(pady=(5, 20))
+
+        tk.Button(
+            button_frame,
+            text="Add Clothing",
+            font=("Arial", 10, "bold"),
+            bg="#37312E",
+            fg="white",
+            activebackground="#5C534D",
+            activeforeground="white",
+            relief="flat",
+            width=15,
+            height=2,
+            cursor="hand2",
+            command=self.add_item
+        ).pack(side=tk.LEFT, padx=8)
+
+        tk.Button(
+            button_frame,
+            text="Edit Clothing",
+            font=("Arial", 10),
+            bg="#E7DED4",
+            fg="#37312E",
+            relief="flat",
+            width=15,
+            height=2,
+            cursor="hand2",
+            command=self.edit_item
+        ).pack(side=tk.LEFT, padx=8)
+
+        tk.Button(
+            button_frame,
+            text="Delete Clothing",
+            font=("Arial", 10),
+            bg="#9B5550",
+            fg="white",
+            activebackground="#85423D",
+            activeforeground="white",
+            relief="flat",
+            width=15,
+            height=2,
+            cursor="hand2",
+            command=self.delete_item
+        ).pack(side=tk.LEFT, padx=8)
+
 
     def refresh_tree(self):
         self.tree.delete(*self.tree.get_children())
-        items = self.db.get_clothing_items(category=self.category_filter.get(), colour=self.colour_filter.get(), season=self.season_filter.get())
-        for item in items:
-            self.tree.insert("", "end", iid=str(item["id"]), values=(item["name"], item["category"], item["colour"], item["season"]))
+
+        items = self.db.get_clothing_items(
+            category=self.category_filter.get(),
+            colour=self.colour_filter.get(),
+            season=self.season_filter.get()
+        )
+
+        for index, item in enumerate(items):
+            # alternate row colours
+            row_tag = "even" if index % 2 == 0 else "odd"
+
+            self.tree.insert(
+                "",
+                "end",
+                iid=str(item["id"]),
+                values=(
+                    item["name"],
+                    item["category"],
+                    item["colour"],
+                    item["season"]
+                ),
+                tags=(row_tag,)
+            )
+        # clear the preview after refreshing the table
+        self.show_clothing_image()
+
+
+    def show_clothing_image(self, event=None):
+        selected = self.tree.selection()
+
+        # Clear the image when nothing is selected
+        if not selected:
+            self.preview_photo = None
+            self.image_label.config(
+                image="",
+                text="Select a clothing item"
+            )
+            return
+
+        item_id = int(selected[0])
+
+        # find the selected clothing item
+        clothing_item = None
+
+        for item in self.db.get_clothing_items():
+            if item["id"] == item_id:
+                clothing_item = item
+                break
+
+        if clothing_item is None:
+            return
+
+        image_path = clothing_item.get("image_path")
+
+        # clothing without an image
+        if not image_path:
+            self.preview_photo = None
+            self.image_label.config(
+                image="",
+                text="No image available"
+            )
+            return
+
+        # locate the image within the project folder
+        full_path = (
+            Path(__file__).resolve().parent / image_path
+        )
+
+        if not full_path.is_file():
+            self.preview_photo = None
+            self.image_label.config(
+                image="",
+                text="Image file not found"
+            )
+            return
+
+        try:
+            photo = tk.PhotoImage(file=str(full_path))
+
+            # Resize image to fit the preview
+            scale = max(
+                1,
+                (photo.width() + 159) // 160,
+                (photo.height() + 199) // 200
+            )
+
+            if scale > 1:
+                photo = photo.subsample(scale, scale)
+
+            self.preview_photo = photo
+
+            self.image_label.config(
+                image=self.preview_photo,
+                text=""
+            )
+
+        except tk.TclError:
+            self.preview_photo = None
+            self.image_label.config(
+                image="",
+                text="Unable to display image"
+            )
 
     def get_selected_item_id(self):
         selected = self.tree.selection()

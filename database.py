@@ -20,13 +20,30 @@ class WardrobeDatabase:
                 accessories TEXT
             )
         """)
+        # check whether the image_path column already exists
+        cursor = self.conn.execute("PRAGMA table_info(clothes)")
+        columns = [row["name"] for row in cursor.fetchall()]
+
+        # add image_path if it does not exist
+        if "image_path" not in columns:
+            self.conn.execute(
+                "ALTER TABLE clothes ADD COLUMN image_path TEXT"
+            )
 
         self.conn.commit()
-    # Add clothing items
+    #add clothing items
     def add_item(self, name, category, colour, season):
         cursor = self.conn.execute("Insert into clothes (name, category, colour, season) values (?, ?, ?, ?)", (name, category, colour, season))
         self.conn.commit()
         return cursor.lastrowid
+
+    #save an image path for a clothing item
+    def set_clothing_image(self, item_id, image_path):
+        self.conn.execute(
+            "UPDATE clothes SET image_path=? WHERE id=?",
+            (image_path, item_id)
+        )
+        self.conn.commit()
 
     #get all clothing items and add filter
     def get_clothing_items(self,category=None,colour=None,season=None):
@@ -53,12 +70,90 @@ class WardrobeDatabase:
     
 
     #update and delete clothing items
+
     def update_item(self, item_id, name, category, colour, season):
-        self.conn.execute("Update clothes set name=?, category=?, colour=?, season=? where id=?", (name, category, colour, season, item_id))
+        # find the clothing item before updating it
+        cursor = self.conn.execute(
+            "SELECT name, category FROM clothes WHERE id=?",
+            (item_id,)
+        )
+        old_item = cursor.fetchone()
+
+        if old_item is None:
+            return
+
+        old_name = old_item["name"]
+        old_category = old_item["category"]
+
+        # match clothing categories to outfit columns
+        columns = {
+            "Top": "top",
+            "Bottoms": "bottoms",
+            "Shoes": "shoes",
+            "Outerwear": "outerwear",
+            "Accessories": "accessories"
+        }
+
+        # update the clothing information
+        self.conn.execute(
+            """UPDATE clothes
+            SET name=?, category=?, colour=?, season=?
+            WHERE id=?""",
+            (name, category, colour, season, item_id)
+        )
+
+        # update outfits that contain the clothing item
+        old_column = columns.get(old_category)
+        new_column = columns.get(category)
+
+        if old_column and new_column and old_column == new_column:
+            self.conn.execute(
+                f"UPDATE outfits SET {old_column}=? WHERE {old_column}=?",
+                (name, old_name)
+            )
+
         self.conn.commit()
+
+
     def delete_item(self, item_id):
-        self.conn.execute("Delete from clothes where id=?", (item_id,))
+        # find the clothing item before deleting
+        cursor = self.conn.execute(
+            "SELECT name, category FROM clothes WHERE id=?",
+            (item_id,)
+        )
+        clothing = cursor.fetchone()
+
+        if clothing is None:
+            return
+
+        name = clothing["name"]
+        category = clothing["category"]
+
+        columns = {
+            "Top": "top",
+            "Bottoms": "bottoms",
+            "Shoes": "shoes",
+            "Outerwear": "outerwear",
+            "Accessories": "accessories"
+        }
+
+        column = columns.get(category)
+
+        # remove deleted clothing from saved outfits
+        if column:
+            self.conn.execute(
+                f"UPDATE outfits SET {column}='None' WHERE {column}=?",
+                (name,)
+            )
+
+        # delete the clothing item
+        self.conn.execute(
+            "DELETE FROM clothes WHERE id=?",
+            (item_id,)
+        )
+
         self.conn.commit()
+
 
     # Add an outfit
     def add_outfit(self, name, top, bottoms, shoes, outerwear, accessories):

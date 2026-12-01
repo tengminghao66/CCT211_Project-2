@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+from pathlib import Path
 
 class Outfits(tk.Toplevel):
     def __init__(self, parent, db):
@@ -9,7 +10,8 @@ class Outfits(tk.Toplevel):
 
         #window settings
         self.title("My Outfits")
-        self.geometry("850x750")
+        self.geometry("900x750")
+        self.minsize(850, 720)
 
         #track the outfit being edited
         self.editing_item = None
@@ -17,84 +19,240 @@ class Outfits(tk.Toplevel):
         #creating the interface
         self.create_widgets()
 
+
     def create_widgets(self):
-        #title
-        tk.Label(self, text="My Outfits", font=("Arial", 22, "bold")).pack(pady=20)
+        # background
+        self.configure(bg="#F7F3EE")
 
-        #outfit name
-        tk.Label(self, text="Outfit Name:").pack()
+        # main heading
+        tk.Label(
+            self,
+            text="My Outfits",
+            font=("Arial", 22, "bold"),
+            bg="#F7F3EE",
+            fg="#37312E"
+        ).pack(pady=(20, 5))
 
-        self.name_entry = tk.Entry(self, width=30)
-        self.name_entry.pack(pady=5)
+        tk.Label(
+            self,
+            text="Create and organize your favourite looks.",
+            font=("Arial", 10),
+            bg="#F7F3EE",
+            fg="#70685F"
+        ).pack(pady=(0, 15))
 
-        #top
-        tk.Label(self, text="Top:").pack()
-        self.top_box = ttk.Combobox(self, values=["None"], state="readonly", width=27)
-        self.top_box.pack(pady=5)
-        self.top_box.set("None")
+        # outfit form container
+        form = tk.Frame(self, bg="#FFFFFF", padx=20, pady=12)
+        form.pack(padx=35, fill="x")
 
-        #bottoms
-        tk.Label(self, text="Bottoms:").pack()
-        self.bottoms_box = ttk.Combobox(self, values=["None"], state="readonly", width=27)
-        self.bottoms_box.pack(pady=5)
-        self.bottoms_box.set("None")
+        tk.Label(
+            form,
+            text="Create an Outfit",
+            font=("Arial", 14, "bold"),
+            bg="#FFFFFF",
+            fg="#37312E"
+        ).grid(row=0, column=0, columnspan=2,
+               sticky="w", pady=(0, 10))
 
-        #shoes
-        tk.Label(self, text="Shoes:").pack()
-        self.shoes_box = ttk.Combobox(self, values=["None"], state="readonly", width=27)
-        self.shoes_box.pack(pady=5)
-        self.shoes_box.set("None")
+        # outfit name
+        tk.Label(
+            form,
+            text="Outfit Name",
+            bg="#FFFFFF",
+            fg="#37312E",
+            font=("Arial", 10)
+        ).grid(row=1, column=0, sticky="w")
 
-        #outerwear
-        tk.Label(self, text="Outerwear:").pack()
-        self.outerwear_box = ttk.Combobox(self, values=["None"], state="readonly", width=27)
-        self.outerwear_box.pack(pady=5)
-        self.outerwear_box.set("None")
+        self.name_entry = tk.Entry(
+            form,
+            font=("Arial", 10),
+            relief="solid",
+            bd=1
+        )
+        self.name_entry.grid(
+            row=2, column=0, columnspan=2,
+            sticky="ew", pady=(4, 10)
+        )
 
-        #accessories
-        tk.Label(self, text="Accessories:").pack()
-        self.accessories_box = ttk.Combobox(self, values=["None"], state="readonly", width=27)
-        self.accessories_box.pack(pady=5)
-        self.accessories_box.set("None")
+        # clothing dropdowns in two columns
+        fields = [
+            ("Top", "top_box", 3, 0),
+            ("Bottoms", "bottoms_box", 3, 1),
+            ("Shoes", "shoes_box", 5, 0),
+            ("Outerwear", "outerwear_box", 5, 1),
+            ("Accessories", "accessories_box", 7, 0)
+        ]
 
-        #form buttons
-        form_frame = tk.Frame(self)
-        form_frame.pack(pady=10)
+        for label, attribute, row, column in fields:
+            tk.Label(
+                form,
+                text=label,
+                bg="#FFFFFF",
+                fg="#37312E",
+                font=("Arial", 10)
+            ).grid(
+                row=row, column=column,
+                sticky="w", padx=5
+            )
 
-        tk.Button(form_frame, text="Save Outfit", command=self.save_outfit).pack(side="left", padx=5)
-        tk.Button(form_frame, text="Clear Form", command=self.clear_form).pack(side="left", padx=5)
+            dropdown = ttk.Combobox(
+                form,
+                values=["None"],
+                state="readonly",
+                font=("Arial", 10)
+            )
+            dropdown.set("None")
+            dropdown.grid(
+                row=row + 1,
+                column=column,
+                sticky="ew",
+                padx=5,
+                pady=(4, 10)
+            )
 
-        #saved outfits title
-        tk.Label(self, text="Saved Outfits", font=("Arial", 16, "bold")).pack(pady=10)
+            setattr(self, attribute, dropdown)
 
-        #saved outfits table
-        columns = ("name", "top", "bottoms", "shoes", "outerwear", "accessories")
-        self.tree = ttk.Treeview(self, columns=columns, show="headings", height=5, selectmode="browse")
+        form.columnconfigure(0, weight=1)
+        form.columnconfigure(1, weight=1)
 
-        #column headings
-        self.tree.heading("name", text="Outfit Name")
-        self.tree.heading("top", text="Top")
-        self.tree.heading("bottoms", text="Bottoms")
-        self.tree.heading("shoes", text="Shoes")
-        self.tree.heading("outerwear", text="Outerwear")
-        self.tree.heading("accessories", text="Accessories")
+        # form buttons
+        form_buttons = tk.Frame(form, bg="#FFFFFF")
+        form_buttons.grid(
+            row=9, column=0, columnspan=2,
+            pady=(5, 0)
+        )
 
-        #column widths
+        tk.Button(
+            form_buttons,
+            text="Save Outfit",
+            font=("Arial", 10, "bold"),
+            bg="#37312E",
+            fg="white",
+            activebackground="#5C534D",
+            activeforeground="white",
+            relief="flat",
+            width=18,
+            height=2,
+            cursor="hand2",
+            command=self.save_outfit
+        ).pack(side=tk.LEFT, padx=6)
+
+        tk.Button(
+            form_buttons,
+            text="Clear Form",
+            font=("Arial", 10),
+            bg="#E7DED4",
+            fg="#37312E",
+            relief="flat",
+            width=18,
+            height=2,
+            cursor="hand2",
+            command=self.clear_form
+        ).pack(side=tk.LEFT, padx=6)
+
+        # Saved outfits heading
+        tk.Label(
+            self,
+            text="Saved Outfits",
+            font=("Arial", 16, "bold"),
+            bg="#F7F3EE",
+            fg="#37312E"
+        ).pack(pady=(15, 8))
+
+        # table styling
+        style = ttk.Style(self)
+
+        style.configure(
+            "Outfits.Treeview",
+            font=("Arial", 10),
+            rowheight=30,
+            background="#FFFFFF",
+            foreground="#37312E",
+            fieldbackground="#FFFFFF"
+        )
+
+        style.configure(
+            "Outfits.Treeview.Heading",
+            font=("Arial", 10, "bold"),
+            background="#E7DED4",
+            foreground="#37312E"
+        )
+
+        style.map(
+            "Outfits.Treeview",
+            background=[("selected", "#D5C8BA")],
+            foreground=[("selected", "#37312E")]
+        )
+
+        # saved outfits table
+        columns = (
+            "name", "top", "bottoms",
+            "shoes", "outerwear", "accessories"
+        )
+
+        self.tree = ttk.Treeview(
+            self,
+            columns=columns,
+            show="headings",
+            height=5,
+            selectmode="browse",
+            style="Outfits.Treeview"
+        )
+
+        headings = {
+            "name": "Outfit Name",
+            "top": "Top",
+            "bottoms": "Bottoms",
+            "shoes": "Shoes",
+            "outerwear": "Outerwear",
+            "accessories": "Accessories"
+        }
+
         for column in columns:
-            self.tree.column(column, width=110)
+            self.tree.heading(
+                column, text=headings[column]
+            )
+            self.tree.column(
+                column, width=125, anchor="center"
+            )
 
-        self.tree.pack(padx=15,pady=10)
+        self.tree.pack(
+            padx=25,
+            pady=(0, 10),
+            fill="x"
+        )
 
-        #outfit action buttons
-        actions_frame = tk.Frame(self)
-        actions_frame.pack(pady=5)
-        
-        tk.Button(actions_frame, text="View Outfit", command=self.view_outfit).pack(side="left", padx=5)
-        tk.Button(actions_frame, text="Edit Outfit", command=self.edit_outfit).pack(side="left", padx=5)
-        tk.Button(actions_frame, text="Delete Outfit", command=self.delete_outfit).pack(side="left", padx=5)
+        # saved outfits action buttons
+        actions = tk.Frame(self, bg="#F7F3EE")
+        actions.pack(pady=(0, 15))
 
+        button_info = [
+            ("View Outfit", self.view_outfit,
+             "#E7DED4", "#37312E"),
+            ("Edit Outfit", self.edit_outfit,
+             "#37312E", "white"),
+            ("Delete Outfit", self.delete_outfit,
+             "#9B5550", "white")
+        ]
+
+        for text, command, bg, fg in button_info:
+            tk.Button(
+                actions,
+                text=text,
+                command=command,
+                font=("Arial", 10),
+                bg=bg,
+                fg=fg,
+                relief="flat",
+                width=15,
+                height=2,
+                cursor="hand2"
+            ).pack(side=tk.LEFT, padx=8)
+
+        # Load saved data
         self.load_clothing_items()
         self.load_saved_outfits()
+
 
     def load_clothing_items(self):
         # retrieve all saved clothing from SQL
@@ -222,23 +380,192 @@ class Outfits(tk.Toplevel):
     def view_outfit(self):
         selected = self.tree.selection()
 
-        #check if an outfit is selected
+        # check whether an outfit is selected
         if not selected:
-            messagebox.showerror("Error", "Please select an outfit.")
+            messagebox.showerror(
+                "Error",
+                "Please select an outfit.",
+                parent=self
+            )
             return
-        
-        #retrieve selected outfit
+
+        # get the selected outfit
         values = self.tree.item(selected[0], "values")
 
-        #display outfit details
-        details = f"Outfit Name: {values[0]}\n"
-        details += f"Top: {values[1]}\n"
-        details += f"Bottoms: {values[2]}\n"
-        details += f"Shoes: {values[3]}\n"
-        details += f"Outerwear: {values[4]}\n"
-        details += f"Accessories: {values[5]}\n"
+        # create a new window to display the outfit
+        view_window = tk.Toplevel(self)
+        view_window.title(values[0])
+        view_window.geometry("750x720")
+        view_window.configure(bg="#F7F3EE")
 
-        messagebox.showinfo("Outfit Details", details)
+        # store image references so they remain visible
+        view_window.photos = []
+
+        # outfit heading
+        tk.Label(
+            view_window,
+            text=values[0],
+            font=("Arial", 22, "bold"),
+            bg="#F7F3EE",
+            fg="#37312E"
+        ).pack(pady=(20, 5))
+
+        tk.Label(
+            view_window,
+            text="Your saved outfit",
+            font=("Arial", 10),
+            bg="#F7F3EE",
+            fg="#70685F"
+        ).pack(pady=(0, 15))
+
+        # container for clothing pictures
+        gallery = tk.Frame(
+            view_window,
+            bg="#F7F3EE"
+        )
+        gallery.pack(padx=20)
+
+        # outfit categories and selected clothing
+        clothing = [
+            ("Top", values[1]),
+            ("Bottoms", values[2]),
+            ("Shoes", values[3]),
+            ("Outerwear", values[4]),
+            ("Accessories", values[5])
+        ]
+
+        # retrieve clothing information from SQLite
+        saved_clothes = self.db.get_clothing_items()
+
+        # position clothing in a grid
+        position = 0
+
+        for category, name in clothing:
+            if not name or name == "None":
+                continue
+
+            row = position // 3
+            column = position % 3
+
+            # create a card for each clothing item
+            card = tk.Frame(
+                gallery,
+                bg="#FFFFFF",
+                width=210,
+                height=220
+            )
+            card.grid(
+                row=row,
+                column=column,
+                padx=8,
+                pady=8
+            )
+            card.pack_propagate(False)
+
+            tk.Label(
+                card,
+                text=category,
+                font=("Arial", 11, "bold"),
+                bg="#FFFFFF",
+                fg="#37312E"
+            ).pack(pady=(10, 5))
+
+            # locate the clothing record
+            image_path = None
+
+            for item in saved_clothes:
+                if (item["name"] == name and
+                        item["category"] == category):
+                    image_path = item.get("image_path")
+                    break
+
+            # fixed-size container for the image
+            image_frame = tk.Frame(
+                card,
+                bg="#FFFFFF",
+                width=160,
+                height=140
+            )
+            image_frame.pack(pady=5)
+            image_frame.pack_propagate(False)
+
+            # image display
+            image_label = tk.Label(
+                image_frame,
+                text="No image available",
+                bg="#FFFFFF",
+                fg="#70685F",
+                font=("Arial", 9),
+                anchor="center"
+            )
+            image_label.pack(
+                fill="both",
+                expand=True
+            )
+
+            # display the PNG if available
+            if image_path:
+                full_path = (
+                    Path(__file__).resolve().parent
+                    / image_path
+                )
+
+                if full_path.is_file():
+                    try:
+                        photo = tk.PhotoImage(
+                            file=str(full_path)
+                        )
+
+                        # shrink to fit inside the card
+                        scale = max(
+                            1,
+                            (photo.width() + 129) // 130,
+                            (photo.height() + 129) // 130
+                        )
+
+                        if scale > 1:
+                            photo = photo.subsample(
+                                scale, scale
+                            )
+
+                        image_label.config(
+                            image=photo,
+                            text=""
+                        )
+
+                        # keep the image in memory
+                        view_window.photos.append(photo)
+
+                    except tk.TclError:
+                        image_label.config(
+                            text="Unable to load image"
+                        )
+
+            # clothing name
+            tk.Label(
+                card,
+                text=name,
+                font=("Arial", 9),
+                bg="#FFFFFF",
+                fg="#70685F",
+                wraplength=190
+            ).pack(pady=5)
+
+            position += 1
+
+        # close button
+        tk.Button(
+            view_window,
+            text="Close",
+            font=("Arial", 10),
+            bg="#37312E",
+            fg="white",
+            relief="flat",
+            width=15,
+            height=2,
+            command=view_window.destroy
+        ).pack(pady=15)
+
 
     def edit_outfit(self):
         selected = self.tree.selection()
@@ -288,11 +615,3 @@ class Outfits(tk.Toplevel):
                 "Outfit deleted successfully.",
                 parent=self
             )
-
-            
-
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    Outfits(root)
-    root.mainloop()
