@@ -136,16 +136,36 @@ class WardrobeWindow(tk.Toplevel):
             pady=(10, 15),
             fill=tk.X
         )
+
+        #clothing table container
+        table_frame = tk.Frame(content_frame, bg="#F7F3EE")
+        table_frame.pack(
+            side=tk.LEFT,
+            fill=tk.BOTH,
+            expand=True,
+            padx=(0, 15)
+        )
         # clothing table
         columns = ["name", "category", "colour", "season"]
 
         self.tree = ttk.Treeview(
-            content_frame,
+            table_frame,
             columns=columns,
             show="headings",
             style="Wardrobe.Treeview",
-            height=8
+            height=8,
+            selectmode="browse"
         )
+
+        #vertical scrollbar
+        scrollbar = ttk.Scrollbar(
+            table_frame,
+            orient="vertical",
+            command=self.tree.yview
+        )
+
+        self.tree.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
         for col in columns:
             self.tree.heading(col, text=col.capitalize())
@@ -158,7 +178,6 @@ class WardrobeWindow(tk.Toplevel):
             side=tk.LEFT,
             fill=tk.BOTH,
             expand=True,
-            padx=(0, 15)
         )
 
         # Image preview section
@@ -311,6 +330,9 @@ class WardrobeWindow(tk.Toplevel):
             )
             return
 
+        # make the image path compatible with Windos and macOS
+        image_path = image_path.replace("\\", "/")
+        
         # locate the image within the project folder
         full_path = (
             Path(__file__).resolve().parent / image_path

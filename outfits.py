@@ -126,10 +126,10 @@ class Outfits(tk.Toplevel):
             form_buttons,
             text="Save Outfit",
             font=("Arial", 10, "bold"),
-            bg="#37312E",
-            fg="white",
-            activebackground="#5C534D",
-            activeforeground="white",
+            bg="#E7DED4",
+            fg="#37312E",
+            activebackground="#D5C8BA",
+            activeforeground="#37312E",
             relief="flat",
             width=18,
             height=2,
@@ -190,14 +190,35 @@ class Outfits(tk.Toplevel):
             "shoes", "outerwear", "accessories"
         )
 
+        # container for the table and scrollbar
+        table_frame = tk.Frame(self, bg="#F7F3EE")
+        table_frame.pack(
+            padx=25,
+            pady=(0, 10),
+            fill="x"
+        )  
+
         self.tree = ttk.Treeview(
-            self,
+            table_frame,
             columns=columns,
             show="headings",
             height=5,
             selectmode="browse",
             style="Outfits.Treeview"
         )
+
+        # vertical scrollbar
+        scrollbar = ttk.Scrollbar(
+            table_frame,
+            orient="vertical",
+            command=self.tree.yview
+        )
+
+        self.tree.configure(
+            yscrollcommand=scrollbar.set
+        )
+
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
         headings = {
             "name": "Outfit Name",
@@ -217,9 +238,9 @@ class Outfits(tk.Toplevel):
             )
 
         self.tree.pack(
-            padx=25,
-            pady=(0, 10),
-            fill="x"
+            side=tk.LEFT,
+            fill=tk.BOTH,
+            expand=True,
         )
 
         # saved outfits action buttons
@@ -230,9 +251,11 @@ class Outfits(tk.Toplevel):
             ("View Outfit", self.view_outfit,
              "#E7DED4", "#37312E"),
             ("Edit Outfit", self.edit_outfit,
-             "#37312E", "white"),
+             "#E7DED4", "#37312E"),
             ("Delete Outfit", self.delete_outfit,
-             "#9B5550", "white")
+             "#E2B8B4", "#37312E"),
+            ("Refresh", self.refresh_outfits,
+             "#E7DED4", "#37312E")
         ]
 
         for text, command, bg, fg in button_info:
@@ -252,6 +275,11 @@ class Outfits(tk.Toplevel):
         # Load saved data
         self.load_clothing_items()
         self.load_saved_outfits()
+
+    def refresh_outfits(self):
+        self.load_clothing_items()
+        self.load_saved_outfits()
+        self.clear_form()
 
 
     def load_clothing_items(self):
@@ -331,21 +359,27 @@ class Outfits(tk.Toplevel):
             messagebox.showerror("Error", "Please select at least one clothing item.")
             return
         
-        #create outfit dictionary
-        outfit = {"name": name,
-                  "top": top,
-                  "bottoms": bottoms,
-                  "shoes": shoes,
-                  "outerwear": outerwear,
-                  "accessories": accessories}
-        
-        #outfit values
-        values = (outfit["name"],
-                  outfit["top"],
-                  outfit["bottoms"],
-                  outfit["shoes"],
-                  outfit["outerwear"],
-                  outfit["accessories"])
+        # refresh clothing options from the database
+        self.load_clothing_items()
+
+        # check whether selected clothing still exists
+        selections = [
+            (top, self.top_box),
+            (bottoms, self.bottoms_box),
+            (shoes, self.shoes_box),
+            (outerwear, self.outerwear_box),
+            (accessories, self.accessories_box)
+        ]
+
+        for name_selected, dropdown in selections:
+            if name_selected not in dropdown["values"]:
+                messagebox.showerror(
+                    "Clothing Unavailable",
+                    f"{name_selected} is no longer available. Please select another item.",
+                    parent=self
+                )
+                dropdown.set("None")
+                return
         
         # add or update the outfit in SQLite
         if self.editing_item is None:
@@ -434,6 +468,25 @@ class Outfits(tk.Toplevel):
             ("Accessories", values[5])
         ]
 
+        # check whether the outfit contains any clothing
+        has_clothing = False
+
+        for category, name in clothing:
+            if name and name != "None":
+                has_clothing = True
+                break
+
+        # display a message if the outfit is empty
+        if not has_clothing:
+            tk.Label(
+                gallery,
+                text="This outfit is empty.\nEdit this outfit to add clothing items.",
+                font=("Arial", 12),
+                bg="#F7F3EE",
+                fg="#70685F",
+                justify="center"
+            ).pack(pady=50)
+
         # retrieve clothing information from SQLite
         saved_clothes = self.db.get_clothing_items()
 
@@ -505,6 +558,8 @@ class Outfits(tk.Toplevel):
 
             # display the PNG if available
             if image_path:
+                image_path = image_path.replace("\\", "/")
+
                 full_path = (
                     Path(__file__).resolve().parent
                     / image_path
@@ -558,8 +613,8 @@ class Outfits(tk.Toplevel):
             view_window,
             text="Close",
             font=("Arial", 10),
-            bg="#37312E",
-            fg="white",
+            bg="#E7DED4",
+            fg="#37312E",
             relief="flat",
             width=15,
             height=2,

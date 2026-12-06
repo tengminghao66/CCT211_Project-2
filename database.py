@@ -55,10 +55,10 @@ class WardrobeDatabase:
             filters.append("category=?")
             params.append(category)
         if colour and colour != "All":
-            filters.append("colour = ? collate nocase")
-            params.append(colour)
+            filters.append("colour LIKE ?")
+            params.append("%" + colour.strip() + "%")
         if season and season != "All":
-            filters.append("season=?")
+            filters.append("(season=? OR season='All')")
             params.append(season)
 
         if filters:
@@ -105,11 +105,19 @@ class WardrobeDatabase:
         # update outfits that contain the clothing item
         old_column = columns.get(old_category)
         new_column = columns.get(category)
-
+        
+        # update clothing name if the category remains the same
         if old_column and new_column and old_column == new_column:
             self.conn.execute(
                 f"UPDATE outfits SET {old_column}=? WHERE {old_column}=?",
                 (name, old_name)
+            )
+        
+        # remove clothing from its previous outfit category
+        elif old_column and old_column != new_column:
+            self.conn.execute(
+                f"UPDATE outfits SET {old_column}=? WHERE {old_column}=?",
+                ("None", old_name)
             )
 
         self.conn.commit()
@@ -194,13 +202,3 @@ class WardrobeDatabase:
         )
         self.conn.commit()
 
-if __name__ == "__main__":
-    db = WardrobeDatabase()
-    db.add_item("T-shirt", "Top", "Blue", "Summer")
-    db.add_item("Jeans", "Bottom", "Blue", "All")
-    db.add_item("Jacket", "Outerwear", "Black", "Winter")
-    db.add_item("Hoodie", "Outerwear", "Grey", "Winter")
-    db.update_item(3, "Black Hoodie", "Outerwear", "Black", "Winter")
-    print(db.get_clothing_items("Outerwear"))
-    print(db.get_clothing_items("All"))
-    print(db.get_clothing_items(colour="Blue"))

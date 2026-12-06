@@ -115,7 +115,7 @@ class ClothingForm(tk.Toplevel):
 
         self.season_box = ttk.Combobox(
             form_frame,
-            values=["Spring", "Summer", "Autumn", "Winter"],
+            values=["All","Spring", "Summer", "Autumn", "Winter"],
             state="readonly",
             font=("Arial", 11)
         )
@@ -187,6 +187,8 @@ class ClothingForm(tk.Toplevel):
                     saved_path = clothing.get("image_path")
 
                     if saved_path:
+                        saved_path = saved_path.replace("\\", "/")
+
                         full_path = (
                             Path(__file__).resolve().parent
                             / saved_path
@@ -293,8 +295,28 @@ class ClothingForm(tk.Toplevel):
                 parent=self
             )
             return
-
-
+        
+        # prevent duplicate clothing names
+        for item in self.db.get_clothing_items():
+            if item["id"] != self.item_id:
+                if (item["name"].lower() == name.lower() and
+                    item["category"] == category):
+                    messagebox.showerror(
+                        "Duplicate Clothing",
+                        "A clothing item with the same name already exists in this category.",
+                        parent=self
+                    )
+                    return
+                
+        #prevent None from being used as a clothing name
+        if name.lower() == "none":
+            messagebox.showerror(
+                "Invalid Clothing Name",
+                "Please choose a different clothing name.",
+                parent=self
+            )
+            return
+        
         # add new clothing or update existing clothing
         if self.item_id is None:
             self.item_id = self.db.add_item(
@@ -325,7 +347,7 @@ class ClothingForm(tk.Toplevel):
 
                 self.db.set_clothing_image(
                     self.item_id,
-                    str(relative_path)
+                    relative_path.as_posix()
                 )
 
             except OSError as error:

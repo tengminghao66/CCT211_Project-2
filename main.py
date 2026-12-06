@@ -14,15 +14,15 @@ class DigitalWardrobe(tk.Tk):
         self.geometry("600x450")
         self.resizable(False, False)
 
-        self.db = WardrobeDatabase() # initialize the database connection
+        # initialize the database connection
+        self.db = WardrobeDatabase() 
 
         # creating the interface
         self.create_widgets()
         
-
     def create_widgets(self):
         # Main background
-        self.configure(bg="#F7F3EE")
+        self.configure(bg="#F7F3EE") 
 
         # Header
         header = tk.Label(
@@ -45,21 +45,21 @@ class DigitalWardrobe(tk.Tk):
         title_label.pack(pady=10)
 
         # Description
-        description = tk.Label(
+        description_label = tk.Label(
             self,
             text="Organize your clothes and create your favourite outfits.",
             font=("Arial", 10),
             bg="#F7F3EE",
             fg="#151413"
         )
-        description.pack(pady=(0, 25))
+        description_label.pack(pady=(0, 25))
 
-        # My Wardrobe button
+        # My wardrobe button
         wardrobe_button = tk.Button(
             self,
             text="My Wardrobe",
-            font=("Arial", 12, "bold"),
-            bg="#37312E",
+            font=("Arial", 12),
+            bg="#E7DED4",
             fg="#151413",
             width=25,
             height=2,
@@ -69,7 +69,7 @@ class DigitalWardrobe(tk.Tk):
         )
         wardrobe_button.pack(pady=8)
 
-        # Add Clothing button
+        # add clothing button
         add_button = tk.Button(
             self,
             text="Add Clothing",
@@ -84,7 +84,7 @@ class DigitalWardrobe(tk.Tk):
         )
         add_button.pack(pady=8)
 
-        # My Outfits button
+        # My outfit button
         outfit_button = tk.Button(
             self,
             text="My Outfits",
@@ -108,7 +108,6 @@ class DigitalWardrobe(tk.Tk):
             fg="#151413"
         )
         footer.pack(pady=15)
-
 
     def open_wardrobe(self):
         WardrobeWindow(self, self.db)
