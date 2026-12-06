@@ -30,7 +30,7 @@ class DigitalWardrobe(tk.Tk):
             text="MY DIGITAL WARDROBE",
             font=("Arial", 12, "bold"),
             bg="#F7F3EE",
-            fg="#70685F"
+            fg="#151413"
         )
         header.pack(pady=(35, 10))
 
@@ -40,7 +40,7 @@ class DigitalWardrobe(tk.Tk):
             text="Your Style, Organized.",
             font=("Arial", 24, "bold"),
             bg="#F7F3EE",
-            fg="#37312E"
+            fg="#151413"
         )
         title_label.pack(pady=10)
 
@@ -50,7 +50,7 @@ class DigitalWardrobe(tk.Tk):
             text="Organize your clothes and create your favourite outfits.",
             font=("Arial", 10),
             bg="#F7F3EE",
-            fg="#70685F"
+            fg="#151413"
         )
         description.pack(pady=(0, 25))
 
@@ -60,7 +60,7 @@ class DigitalWardrobe(tk.Tk):
             text="My Wardrobe",
             font=("Arial", 12, "bold"),
             bg="#37312E",
-            fg="white",
+            fg="#151413",
             width=25,
             height=2,
             relief="flat",
@@ -75,7 +75,7 @@ class DigitalWardrobe(tk.Tk):
             text="Add Clothing",
             font=("Arial", 12),
             bg="#E7DED4",
-            fg="#37312E",
+            fg="#151413",
             width=25,
             height=2,
             relief="flat",
@@ -90,7 +90,7 @@ class DigitalWardrobe(tk.Tk):
             text="My Outfits",
             font=("Arial", 12),
             bg="#E7DED4",
-            fg="#37312E",
+            fg="#151413",
             width=25,
             height=2,
             relief="flat",
@@ -105,7 +105,7 @@ class DigitalWardrobe(tk.Tk):
             text="CCT211 | DIGITAL WARDROBE",
             font=("Arial", 9),
             bg="#F7F3EE",
-            fg="#968D84"
+            fg="#151413"
         )
         footer.pack(pady=15)
 

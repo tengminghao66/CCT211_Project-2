@@ -135,7 +135,7 @@ class ClothingForm(tk.Toplevel):
             form_frame,
             text="No image selected",
             bg="#E7DED4",
-            fg="#70685F",
+            fg="#151413",
             width=25,
             height=7
         )
@@ -147,7 +147,7 @@ class ClothingForm(tk.Toplevel):
             text="Upload PNG Image",
             font=("Arial", 10),
             bg="#E7DED4",
-            fg="#37312E",
+            fg="#151413",
             relief="flat",
             cursor="hand2",
             command=self.upload_image
@@ -159,9 +159,9 @@ class ClothingForm(tk.Toplevel):
             text="Save Clothing",
             font=("Arial", 12, "bold"),
             bg="#37312E",
-            fg="white",
+            fg="#151413",
             activebackground="#5C534D",
-            activeforeground="white",
+            activeforeground="#151413",
             relief="flat",
             height=2,
             cursor="hand2",

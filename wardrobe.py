@@ -28,7 +28,7 @@ class WardrobeWindow(tk.Toplevel):
             text="My Wardrobe",
             font=("Arial", 22, "bold"),
             bg="#F7F3EE",
-            fg="#37312E"
+            fg="#151413"
         ).pack(pady=(20, 5))
 
         tk.Label(
@@ -36,7 +36,7 @@ class WardrobeWindow(tk.Toplevel):
             text="Browse and manage your clothing collection.",
             font=("Arial", 10),
             bg="#F7F3EE",
-            fg="#70685F"
+            fg="#151413"
         ).pack(pady=(0, 12))
 
         # filter section
@@ -47,7 +47,7 @@ class WardrobeWindow(tk.Toplevel):
             filter_frame,
             text="Category:",
             bg="#F7F3EE",
-            fg="#37312E",
+            fg="#151413",
             font=("Arial", 10)
         ).pack(side=tk.LEFT, padx=5)
 
@@ -68,7 +68,7 @@ class WardrobeWindow(tk.Toplevel):
             filter_frame,
             text="Season:",
             bg="#F7F3EE",
-            fg="#37312E",
+            fg="#151413",
             font=("Arial", 10)
         ).pack(side=tk.LEFT, padx=5)
 
@@ -89,7 +89,7 @@ class WardrobeWindow(tk.Toplevel):
             filter_frame,
             text="Colour:",
             bg="#F7F3EE",
-            fg="#37312E",
+            fg="#151413",
             font=("Arial", 10)
         ).pack(side=tk.LEFT, padx=5)
 
@@ -98,7 +98,7 @@ class WardrobeWindow(tk.Toplevel):
             width=14,
             font=("Arial", 10),
             bg="white",
-            fg="#37312E",
+            fg="#151413",
             relief="solid",
             bd=1
         )
@@ -122,12 +122,12 @@ class WardrobeWindow(tk.Toplevel):
             "Wardrobe.Treeview.Heading",
             font=("Arial", 10, "bold"),
             background="#E7DED4",
-            foreground="#37312E"
+            foreground="#151413"
         )
         style.map(
             "Wardrobe.Treeview",
             background=[("selected", "#D5C8BA")],
-            foreground=[("selected", "#37312E")]
+            foreground=[("selected", "#151413")]
         )
         # container for the clothing table and image preview
         content_frame = tk.Frame(self, bg="#F7F3EE")
@@ -176,7 +176,7 @@ class WardrobeWindow(tk.Toplevel):
             text="Clothing Image",
             font=("Arial", 11, "bold"),
             bg="#FFFFFF",
-            fg="#37312E"
+            fg="#151413"
         ).pack(pady=(12, 10))
 
         self.image_label = tk.Label(
@@ -184,7 +184,7 @@ class WardrobeWindow(tk.Toplevel):
             text="Select a clothing item",
             font=("Arial", 9),
             bg="#FFFFFF",
-            fg="#70685F",
+            fg="#151413",
             wraplength=160
         )
         self.image_label.pack(expand=True)
@@ -207,9 +207,9 @@ class WardrobeWindow(tk.Toplevel):
             text="Add Clothing",
             font=("Arial", 10, "bold"),
             bg="#37312E",
-            fg="white",
+            fg="#151413",
             activebackground="#5C534D",
-            activeforeground="white",
+            activeforeground="#151413",
             relief="flat",
             width=15,
             height=2,
@@ -222,7 +222,7 @@ class WardrobeWindow(tk.Toplevel):
             text="Edit Clothing",
             font=("Arial", 10),
             bg="#E7DED4",
-            fg="#37312E",
+            fg="#151413",
             relief="flat",
             width=15,
             height=2,
@@ -235,9 +235,9 @@ class WardrobeWindow(tk.Toplevel):
             text="Delete Clothing",
             font=("Arial", 10),
             bg="#9B5550",
-            fg="white",
+            fg="#151413",
             activebackground="#85423D",
-            activeforeground="white",
+            activeforeground="#151413",
             relief="flat",
             width=15,
             height=2,
